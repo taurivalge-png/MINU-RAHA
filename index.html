@@ -1,256 +1,486 @@
-HTML
 <!DOCTYPE html>
 <html lang="et">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MINU RAHA – Minu raha, minu otsused</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minu rahaplaan</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101b19;color:#f3f8f4;font-family:Arial,sans-serif}
-main{max-width:850px;margin:auto;padding:22px}
-h1{font-size:40px;color:#8ce0ae}
-p{color:#bdcfc4;line-height:1.6}
-.card{background:#1b2b26;padding:20px;border-radius:18px;margin:16px 0}
-input,button{width:100%;padding:13px;border-radius:10px;border:0;font-size:15px;margin:6px 0}
-input{background:#eaf2ed;color:#17251e}
-button{background:#83dda5;color:#10271a;font-weight:bold;cursor:pointer}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:#263a31;padding:17px;border-radius:14px}
-.number{font-size:25px;color:#91e6af;font-weight:bold}
-.small{font-size:13px;color:#b8c9bf}
-.entry{background:#263a31;padding:12px;border-radius:10px;margin:9px 0}
-.entry button{width:auto;padding:8px 12px}
-.delete{background:#d98282}
-.edit{background:#91c8e8}
-.green{color:#91e6af}
-.red{color:#f18d8d}
+:root {
+  --bg: #10151d;
+  --panel: #192230;
+  --text: #eef3f8;
+  --muted: #9eacbc;
+  --green: #42d39a;
+  --red: #ff7c83;
+  --blue: #77b7ff;
+  --line: #344253;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+main {
+  max-width: 1000px;
+  margin: 35px auto;
+  padding: 15px;
+}
+h1 { font-size: 32px; }
+h2 { font-size: 19px; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+}
+.metric {
+  background: #202c3b;
+  padding: 18px;
+  border-radius: 10px;
+}
+.metric small {
+  color: var(--muted);
+  display: block;
+  margin-bottom: 8px;
+}
+.metric strong { font-size: 23px; }
+.green { color: var(--green); }
+.red { color: var(--red); }
+form {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+}
+label { color: var(--muted); font-size: 13px; }
+input,select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #111a25;
+  color: white;
+}
+button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #10151d;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.delete { background: #512d38; color: white; }
+button.edit { background: #334356; color: white; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+th,td {
+  padding: 12px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+th { color: var(--muted); }
+.filters {
+  display: flex;
+  gap: 10px;
+}
+.filters input,.filters select { flex: 1; }
+.status { color: var(--muted); font-size: 13px; }
+@media(max-width:650px) {
+  .cards { grid-template-columns: 1fr; }
+  form { grid-template-columns: 1fr; }
+  .filters { flex-direction: column; }
+  .panel { padding: 13px; }
+}
 </style>
 </head>
 <body>
+
 <main>
 
-<h1>MINU RAHA.</h1>
-<p>Minu raha. Minu plaan. Minu tulevik. 💚</p>
+<h1>💰 Minu rahaplaan</h1>
+<p style="color:#9eacbc">Minu isiklik raha ja eelarve haldamine</p>
 
-<div class="card">
-<h2>💰 Minu rahaline seis</h2>
-<div class="stats">
-<div class="stat"><div class="number" id="balance">0 €</div><div class="small">Raha alles</div></div>
-<div class="stat"><div class="number" id="incomeTotal">0 €</div><div class="small">Sissetulekud</div></div>
-<div class="stat"><div class="number" id="expenseTotal">0 €</div><div class="small">Kulutused</div></div>
-<div class="stat"><div class="number" id="savedTotal">0 €</div><div class="small">Säästud</div></div>
+<div class="cards">
+  <div class="metric">
+    <small>💚 Sissetulekud</small>
+    <strong class="green" id="income">0.00 €</strong>
+  </div>
+  <div class="metric">
+    <small>🔴 Kulutused</small>
+    <strong class="red" id="expenses">0.00 €</strong>
+  </div>
+  <div class="metric">
+    <small>💰 Raha alles</small>
+    <strong id="balance">0.00 €</strong>
+  </div>
 </div>
-</div>
 
-<div class="card">
-<h2>➕ Lisa uus kulutus või sissetulek</h2>
+<div class="panel">
+<h2>➕ Lisa uus tehing</h2>
 
-<label>Tehingu nimi</label>
-<input id="name" placeholder="Näiteks: Toidupood, üür, palk...">
+<form id="transactionForm">
 
-<label>Summa (€)</label>
-<input id="amount" type="number" min="0.01" step="0.01" placeholder="Näiteks 50">
-
-<label>Tehingu liik</label>
+<label>
+Tehingu liik
 <select id="type">
-<option value="expense">Kulutus</option>
+<option value="expense">Kulu</option>
 <option value="income">Sissetulek</option>
 </select>
+</label>
 
-<label>Kuupäev</label>
-<input id="date" type="date">
+<label>
+Summa (€)
+<input type="number" id="amount" min="0.01"
+max="100000000" step="0.01" required>
+</label>
 
-<button onclick="addTransaction()">Lisa tehing</button>
+<label>
+Kategooria
+<select id="category">
+<option>Toit</option>
+<option>Transport</option>
+<option>Arved</option>
+<option>Eluase</option>
+<option>Ostud</option>
+<option>Meelelahutus</option>
+<option>Tervis</option>
+<option>Palk</option>
+<option>Toetus</option>
+<option>Muu</option>
+</select>
+</label>
+
+<label>
+Kuupäev
+<input type="date" id="date" required>
+</label>
+
+<label style="grid-column:1/-1">
+Kirjeldus
+<input type="text" id="note" maxlength="80"
+placeholder="Näiteks toidupood, palk jne">
+</label>
+
+<button type="submit">Lisa tehing</button>
+</form>
+
+<p class="status" id="status"></p>
 </div>
 
-<div class="card">
-<h2>📋 Minu kulutused ja sissetulekud</h2>
-<div id="transactions"></div>
+<div class="panel">
+<h2>📊 Minu tehingud</h2>
+
+<div class="filters">
+<input type="month" id="month">
+<input type="search" id="search"
+placeholder="Otsi tehinguid...">
 </div>
 
-<div class="card">
-<h2>🐷 Minu säästmise eesmärk</h2>
-<label>Soovitud sääst (€)</label>
-<input type="number" id="goal" min="0" placeholder="Näiteks 3000">
-
-<label>Praegused säästud (€)</label>
-<input type="number" id="savings" min="0" placeholder="Näiteks 500">
-
-<button onclick="saveSavings()">Salvesta säästud</button>
-<p id="savingInfo"></p>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Kuupäev</th>
+<th>Liik</th>
+<th>Kategooria</th>
+<th>Summa</th>
+<th>Tegevus</th>
+</tr>
+</thead>
+<tbody id="transactions"></tbody>
+</table>
 </div>
 
-<div class="card">
-<h2>💚 Tänane lubadus</h2>
-<p>Iga euro loeb. Mina otsustan, kuhu minu raha läheb.</p>
-<button onclick="alert('Tubli! Sinu rahaline tulevik algab täna! 💚')">Võtan raha kontrolli alla!</button>
+<p id="count" class="status"></p>
 </div>
 
-<p class="small">Andmed salvestatakse selles seadmes ja brauseris.</p>
+<div class="panel">
+<h2>💾 Andmete varundamine</h2>
+<button id="export">Ekspordi andmed</button>
+<button id="clear" class="delete">Kustuta kõik</button>
+</div>
+
 </main>
 
 <script>
-const $=id=>document.getElementById(id);
+(() => {
+"use strict";
 
-let transactions=JSON.parse(localStorage.getItem('myMoney')||'[]');
+const KEY = "minuRahaplaan_v1";
+const MAX = 3000;
+const PAGE_SIZE = 50;
 
-function save(){
- localStorage.setItem('myMoney',JSON.stringify(transactions));
+let data = [];
+let page = 0;
+let editId = null;
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+new Intl.NumberFormat("et-EE", {
+style:"currency",
+currency:"EUR"
+}).format(n);
+
+const today = new Date();
+const localDate =
+`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+
+$("date").value = localDate;
+$("month").value = localDate.slice(0,7);
+
+function save() {
+try {
+localStorage.setItem(KEY, JSON.stringify(data));
+return true;
+} catch(e) {
+$("status").textContent =
+"Salvestamine ebaõnnestus. Ekspordi andmed ja vabasta ruumi.";
+return false;
+}
 }
 
-function money(n){
- return Number(n).toFixed(2)+' €';
+function valid(t) {
+return t &&
+typeof t.id === "string" &&
+["income","expense"].includes(t.type) &&
+Number.isFinite(t.amount) &&
+t.amount > 0 &&
+t.amount <= 100000000 &&
+typeof t.date === "string" &&
+/^\d{4}-\d{2}-\d{2}$/.test(t.date) &&
+typeof t.category === "string" &&
+typeof t.note === "string";
 }
 
-function update(){
- const income=transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
- const expense=transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-
- $('incomeTotal').textContent=money(income);
- $('expenseTotal').textContent=money(expense);
- $('balance').textContent=money(income-expense);
-
- const savings=Number(localStorage.getItem('mySavings')||0);
- const goal=Number(localStorage.getItem('myGoal')||0);
-
- $('savedTotal').textContent=money(savings);
- $('goal').value=goal||'';
- $('savings').value=savings||'';
-
- $('savingInfo').textContent=goal>0?
- 'Säästetud '+money(savings)+' / '+money(goal)+
- ' ('+Math.min(100,Math.round(savings/goal*100))+'%)':
- 'Lisa endale säästmise eesmärk.';
-
- render();
+function load() {
+try {
+const stored = JSON.parse(localStorage.getItem(KEY) || "[]");
+data = Array.isArray(stored)
+? stored.filter(valid).slice(0,MAX)
+: [];
+} catch {
+data = [];
+}
 }
 
-function addTransaction(){
- const name=$('name').value.trim();
- const amount=Number($('amount').value);
- const date=$('date').value||new Date().toISOString().slice(0,10);
+function summary() {
+let income = 0;
+let expenses = 0;
+const month = $("month").value;
 
- if(!name){
-  alert('Palun kirjuta tehingule nimi!');
-  return;
- }
+for(const t of data) {
+if(!t.date.startsWith(month)) continue;
 
- if(!Number.isFinite(amount)||amount<=0){
-  alert('Palun sisesta korrektne summa!');
-  return;
- }
-
- transactions.push({
-  id:Date.now()+Math.random(),
-  name:name,
-  amount:amount,
-  type:$('type').value,
-  date:date
- });
-
- save();
- $('name').value='';
- $('amount').value='';
- update();
- alert('Tehing lisatud! 💚');
+if(t.type === "income") income += t.amount;
+else expenses += t.amount;
 }
 
-function render(){
- const container=$('transactions');
- container.innerHTML='';
+$("income").textContent = money(income);
+$("expenses").textContent = money(expenses);
+$("balance").textContent = money(income-expenses);
 
- if(!transactions.length){
-  container.textContent='Sa pole veel tehinguid lisanud.';
-  return;
- }
-
- transactions.slice().reverse().forEach(t=>{
-  const row=document.createElement('div');
-  row.className='entry';
-
-  const info=document.createElement('div');
-  const title=document.createElement('strong');
-  title.textContent=t.name;
-
-  const details=document.createElement('div');
-  details.className='small';
-  details.textContent=t.date+' • '+(t.type==='income'?'Sissetulek':'Kulutus');
-
-  const value=document.createElement('div');
-  value.className=t.type==='income'?'green':'red';
-  value.textContent=(t.type==='income'?'+':'-')+money(t.amount);
-
-  const edit=document.createElement('button');
-  edit.className='edit';
-  edit.textContent='Muuda';
-  edit.onclick=()=>editTransaction(t.id);
-
-  const del=document.createElement('button');
-  del.className='delete';
-  del.textContent='Kustuta';
-  del.onclick=()=>{
-   if(confirm('Kas soovid selle tehingu kustutada?')){
-    transactions=transactions.filter(x=>x.id!==t.id);
-    save();
-    update();
-   }
-  };
-
-  info.append(title,details,value,edit,del);
-  row.append(info);
-  container.append(row);
- });
+$("balance").className =
+income-expenses >= 0 ? "green" : "red";
 }
 
-function editTransaction(id){
- const t=transactions.find(x=>x.id===id);
- if(!t)return;
+function render() {
+summary();
 
- const name=prompt('Sisesta uus tehingu nimi:',t.name);
- if(name===null)return;
- if(!name.trim()){
-  alert('Nimi ei tohi olla tühi!');
-  return;
- }
+const month = $("month").value;
+const query = $("search").value.toLowerCase();
 
- const amount=prompt('Sisesta uus summa (€):',t.amount);
- if(amount===null)return;
- const number=Number(amount);
+let list = data.filter(t =>
+t.date.startsWith(month) &&
+(t.note+" "+t.category).toLowerCase().includes(query)
+);
 
- if(!Number.isFinite(number)||number<=0){
-  alert('Summa ei ole korrektne!');
-  return;
- }
+list.sort((a,b) => b.date.localeCompare(a.date));
 
- t.name=name.trim();
- t.amount=number;
- save();
- update();
+const pages = Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+page = Math.min(page,pages-1);
+
+const visible = list.slice(
+page*PAGE_SIZE,
+(page+1)*PAGE_SIZE
+);
+
+const tbody = $("transactions");
+tbody.replaceChildren();
+
+if(!visible.length) {
+const tr = document.createElement("tr");
+const td = document.createElement("td");
+td.colSpan = 5;
+td.textContent = "Tehinguid pole veel lisatud.";
+tr.appendChild(td);
+tbody.appendChild(tr);
 }
 
-function saveSavings(){
- const goal=Number($('goal').value);
- const savings=Number($('savings').value);
+for(const t of visible) {
+const tr = document.createElement("tr");
 
- if(!Number.isFinite(goal)||goal<0||
- !Number.isFinite(savings)||savings<0){
-  alert('Sisesta korrektsed summad!');
-  return;
- }
+const values = [
+t.date,
+t.type === "income" ? "Sissetulek" : "Kulu",
+t.category + (t.note ? " - "+t.note : ""),
+money(t.amount)
+];
 
- localStorage.setItem('myGoal',goal);
- localStorage.setItem('mySavings',savings);
- update();
- alert('Säästud salvestatud! 💚');
+values.forEach((v,i) => {
+const td = document.createElement("td");
+td.textContent = v;
+
+if(i === 1 || i === 3) {
+td.className = t.type === "income" ? "green" : "red";
+}
+tr.appendChild(td);
+});
+
+const actions = document.createElement("td");
+
+const edit = document.createElement("button");
+edit.textContent = "Muuda";
+edit.className = "edit";
+edit.onclick = () => editTransaction(t.id);
+
+const del = document.createElement("button");
+del.textContent = "X";
+del.className = "delete";
+del.onclick = () => deleteTransaction(t.id);
+
+actions.append(edit,del);
+tr.appendChild(actions);
+tbody.appendChild(tr);
 }
 
-const today=new Date();
-$('date').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$("count").textContent =
+`${list.length} tehingut · leht ${page+1}/${pages}`;
+}
 
-update();
+function resetForm() {
+editId = null;
+$("transactionForm").reset();
+$("date").value = localDate;
+}
+
+$("transactionForm").addEventListener("submit", e => {
+e.preventDefault();
+
+const amount = Number($("amount").value);
+
+if(!Number.isFinite(amount) ||
+amount <= 0 ||
+amount > 100000000) {
+return;
+}
+
+const record = {
+id: editId || (
+crypto.randomUUID ?
+crypto.randomUUID() :
+String(Date.now())+Math.random()
+),
+type: $("type").value,
+amount: Math.round(amount*100)/100,
+category: $("category").value,
+date: $("date").value,
+note: $("note").value.trim()
+};
+
+if(editId) {
+data = data.map(t => t.id === editId ? record : t);
+} else {
+if(data.length >= MAX) {
+$("status").textContent = "Tehingute limiit täis.";
+return;
+}
+data.push(record);
+}
+
+if(save()) {
+resetForm();
+page = 0;
+render();
+$("status").textContent = "Tehing salvestatud!";
+}
+});
+
+function editTransaction(id) {
+const t = data.find(x => x.id === id);
+if(!t) return;
+
+editId = id;
+$("type").value = t.type;
+$("amount").value = t.amount;
+$("category").value = t.category;
+$("date").value = t.date;
+$("note").value = t.note;
+
+$("transactionForm").scrollIntoView({
+behavior:"smooth"
+});
+}
+
+function deleteTransaction(id) {
+if(!confirm("Kas kustutada see tehing?")) return;
+
+data = data.filter(t => t.id !== id);
+save();
+render();
+}
+
+$("month").addEventListener("change", () => {
+page = 0;
+render();
+});
+
+$("search").addEventListener("input", () => {
+page = 0;
+render();
+});
+
+$("export").addEventListener("click", () => {
+const blob = new Blob(
+[JSON.stringify(data,null,2)],
+{type:"application/json"}
+);
+
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "rahaplaan-varukoopia.json";
+a.click();
+
+setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+
+$("clear").addEventListener("click", () => {
+if(!confirm("Kas kustutada kõik tehingud?")) return;
+
+data = [];
+save();
+render();
+});
+
+load();
+render();
+
+})();
 </script>
+
 </body>
 </html>
-
-Kopeeritud
